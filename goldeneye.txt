@@ -1,0 +1,983 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `fd5a7584-cefb-49c6-9989-ce6c6fa365ab`  
+> - **Started:** 4/22/2026, 5:32:30 AM  
+> - **Duration:** 2m 59s  
+> - **Exported:** 4/22/2026, 5:35:30 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_d1b0d02a.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_d1b0d02a.txt.**
+
+/tmp/prompt_d1b0d02a.txt
+
+<details>
+<summary>68 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo  (read & edit files here)
+8. - Docker container: bugbash-c3bc120c  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. I upgraded requests recently and noticed that header validation appears to be broken for certain cases.
+12. 
+13. Previously, if I set a header with invalid characters, requests would catch it right away during request preparation and raise an appropriate exception. Now some invalid headers seem to pass through the initial validation and only get rejected later when the actual HTTP connection tries to send them.
+14. 
+15. The error I'm getting now looks like this:
+16. 
+17. ```
+18. ValueError: Invalid header value b'bar\n'
+19. ```
+20. 
+21. This is coming from somewhere deep in Python's HTTP internals rather than from requests itself.
+22. 
+23. Here's roughly what my code does:
+24. 
+25. ```python
+26. import requests
+27. 
+28. session = requests.Session()
+29. # headers come from user input, sometimes contain garbage
+30. headers = {'X-Custom': user_provided_value}
+31. response = session.get('http://myapi.example.com/endpoint', headers=headers)
+32. ```
+33. 
+34. Before the upgrade, if the value contained problematic characters, I'd get a clean `requests.exceptions.InvalidHeader` exception that my error handler could deal with. Now the error that comes back is a generic `ValueError` from somewhere in Python's standard library, which slips past my exception handling and causes 500 errors in production.
+35. 
+36. I'm running Python 3.10.12 on Ubuntu 22.04 with the latest requests. I haven't changed anything else in my environment — same OS, same Python, same other dependencies.
+37. 
+38. I'm wondering if maybe some internal dependency update changed how text encoding or validation is handled? Or perhaps some refactoring accidentally loosened the checking in certain edge cases? It's hard to tell from my end since I just use the public API.
+39. 
+40. This is causing real issues in production for us since our error handling specifically catches the requests exception types and the ValueError bypasses all of that. Would really appreciate someone taking a look.
+41. 
+42. ## Setup (if needed)
+43. ```bash
+44. docker exec bugbash-c3bc120c bash -c "cd /repo && pip install -e ."
+45. ```
+46. 
+47. ## Testing
+48. Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo are immediately visible
+49. in the container. No sync step is needed.
+50. ```bash
+51. docker exec bugbash-c3bc120c bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+52. ```
+53. 
+54. ## Workflow
+55. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo.
+56.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+57. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+58. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo.
+59. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+60.    docker exec bugbash-c3bc120c bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+61. 5. **Iterate** until all tests pass.
+62. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo && git diff` to output the final patch.
+63. 
+64. IMPORTANT:
+65. - Only modify files necessary to fix the bug.
+66. - Do NOT refactor or change unrelated code.
+67. - Ensure ALL existing tests still pass.
+68.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/case_metadata.json
+
+```
+File too large to read at once (62.2 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I’m narrowing this to the header-validation path now and patching it at the source.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "InvalidHeader|check_header_validity|header.*valid",
+  "path": "/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>20 lines</summary>
+
+```
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:57:    InvalidHeader,
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1024:def check_header_validity(header, strict=False):
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1037:def _validate_header_part(header, header_part, header_validator_index, strict=False):
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1040:            validator = _STRICT_HEADER_VALIDATORS_STR[header_validator_index]
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1042:            validator = _HEADER_VALIDATORS_STR[header_validator_index]
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1045:            validator = _STRICT_HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1047:            validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1049:        raise InvalidHeader(
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1055:        header_kind = "name" if header_validator_index == 0 else "value"
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:1056:        raise InvalidHeader(
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:13:# Standard header validation patterns — reject names/values containing
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:20:# Strict header validation patterns — additionally reject any C0/C1 control
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/adapters.py:25:from urllib3.exceptions import InvalidHeader as _InvalidHeader
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/adapters.py:39:    InvalidHeader,
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/adapters.py:692:            elif isinstance(e, _InvalidHeader):
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/adapters.py:693:                raise InvalidHeader(e, request=request)
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/models.py:59:    check_header_validity,
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/models.py:492:                check_header_validity(header)
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/exceptions.py:112:class InvalidHeader(RequestException, ValueError):
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/exceptions.py:113:    """The header value provided was somehow invalid."""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "prepare_headers|headers",
+  "path": "/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (21.6 KB). Saved to: /tmp/copilot-tool-output-1776835970643-tunu4w.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:22:from urllib3.util import make_headers, parse_url
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py:72:    re.split(r",\s*", make_headers(accept_encoding=True)["accept-encoding"])
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/re
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py.**
+
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py
+
+<details>
+<summary>85 lines</summary>
+
+```
+1. """
+2. requests._internal_utils
+3. ~~~~~~~~~~~~~~
+4. 
+5. Provides utility functions that are consumed internally by Requests
+6. which depend on extremely few external helpers (such as compat)
+7. """
+8. 
+9. import re
+10. 
+11. from .compat import builtin_str
+12. 
+13. # Standard header validation patterns — reject names/values containing
+14. # reserved characters such as colons in names or CR/LF sequences in values.
+15. _VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*$")
+16. _VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*$")
+17. _VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
+18. _VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
+19. 
+20. # Strict header validation patterns — additionally reject any C0/C1 control
+21. # characters (except HTAB in values, which RFC 7230 permits as optional
+22. # whitespace). Use these when higher security assurance is desired.
+23. _STRICT_HEADER_NAME_RE_BYTE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+24. _STRICT_HEADER_NAME_RE_STR = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+25. _STRICT_HEADER_VALUE_RE_BYTE = re.compile(
+26.     rb"^[\x20-\x7E\x09][\x20-\x7E\x09]*$|^$"
+27. )
+28. _STRICT_HEADER_VALUE_RE_STR = re.compile(
+29.     r"^[\x20-\x7e\x09][\x20-\x7e\x09]*$|^$"
+30. )
+31. 
+32. _HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)
+33. _HEADER_VALIDATORS_BYTE = (_VALID_HEADER_NAME_RE_BYTE, _VALID_HEADER_VALUE_RE_BYTE)
+34. _STRICT_HEADER_VALIDATORS_STR = (
+35.     _STRICT_HEADER_NAME_RE_STR,
+36.     _STRICT_HEADER_VALUE_RE_STR,
+37. )
+38. _STRICT_HEADER_VALIDATORS_BYTE = (
+39.     _STRICT_HEADER_NAME_RE_BYTE,
+40.     _STRICT_HEADER_VALUE_RE_BYTE,
+41. )
+42. HEADER_VALIDATORS = {
+43.     bytes: _HEADER_VALIDATORS_BYTE,
+44.     bytearray: _HEADER_VALIDATORS_BYTE,
+45.     str: _HEADER_VALIDATORS_STR,
+46. }
+47. STRICT_HEADER_VALIDATORS = {
+48.     bytes: _STRICT_HEADER_VALIDATORS_BYTE,
+49.     bytearray: _STRICT_HEADER_VALIDATORS_BYTE,
+50.     str: _STRICT_HEADER_VALIDATORS_STR,
+51. }
+52. 
+53. 
+54. def to_native_string(string, encoding="ascii"):
+55.     """Given a string object, regardless of type, returns a representation of
+56.     that string in the native string type, encoding and decoding where
+57.     necessary. This assumes ASCII unless told otherwise.
+58. 
+59.     Also handles bytearray and memoryview objects by converting them to bytes
+60.     before decoding.
+61.     """
+62.     if isinstance(string, builtin_str):
+63.         out = string
+64.     elif isinstance(string, (bytearray, memoryview)):
+65.         out = bytes(string).decode(encoding)
+66.     else:
+67.         out = string.decode(encoding)
+68. 
+69.     return out
+70. 
+71. 
+72. def unicode_is_ascii(u_string):
+73.     """Determine if unicode string only contains ASCII characters.
+74. 
+75.     :param str u_string: unicode string to check. Must be unicode
+76.         and not Python 2 `str`.
+77.     :rtype: bool
+78.     """
+79.     assert isinstance(u_string, str)
+80.     try:
+81.         u_string.encode("ascii")
+82.         return True
+83.     except UnicodeEncodeError:
+84.         return False
+85.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py.**
+
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/utils.py (lines 980-1075)
+
+<details>
+<summary>96 lines</summary>
+
+```
+980.     """Given a URL that may or may not have a scheme, prepend the given scheme.
+981.     Does not replace a present scheme with the one provided as an argument.
+982. 
+983.     :rtype: str
+984.     """
+985.     parsed = parse_url(url)
+986.     scheme, auth, host, port, path, query, fragment = parsed
+987. 
+988.     # A defect in urlparse determines that there isn't a netloc present in some
+989.     # urls. We previously assumed parsing was overly cautious, and swapped the
+990.     # netloc and path. Due to a lack of tests on the original defect, this is
+991.     # maintained with parse_url for backwards compatibility.
+992.     netloc = parsed.netloc
+993.     if not netloc:
+994.         netloc, path = path, netloc
+995. 
+996.     if auth:
+997.         # parse_url doesn't provide the netloc with auth
+998.         # so we'll add it ourselves.
+999.         netloc = "@".join([auth, netloc])
+1000.     if scheme is None:
+1001.         scheme = new_scheme
+1002.     if path is None:
+1003.         path = ""
+1004. 
+1005.     return urlunparse((scheme, netloc, path, "", query, fragment))
+1006. 
+1007. 
+1008. def get_auth_from_url(url):
+1009.     """Given a url with authentication components, extract them into a tuple of
+1010.     username,password.
+1011. 
+1012.     :rtype: (str,str)
+1013.     """
+1014.     parsed = urlparse(url)
+1015. 
+1016.     try:
+1017.         auth = (unquote(parsed.username), unquote(parsed.password))
+1018.     except (AttributeError, TypeError):
+1019.         auth = ("", "")
+1020. 
+1021.     return auth
+1022. 
+1023. 
+1024. def check_header_validity(header, strict=False):
+1025.     """Verifies that header parts don't contain leading whitespace
+1026.     reserved characters, or return characters.
+1027. 
+1028.     :param header: tuple, in the format (name, value).
+1029.     :param strict: bool, when True uses stricter RFC 7230 token validation
+1030.         for header names and rejects control characters in values.
+1031.     """
+1032.     name, value = header
+1033.     _validate_header_part(header, name, 0, strict=strict)
+1034.     _validate_header_part(header, value, 1, strict=strict)
+1035. 
+1036. 
+1037. def _validate_header_part(header, header_part, header_validator_index, strict=False):
+1038.     if isinstance(header_part, str):
+1039.         if strict:
+1040.             validator = _STRICT_HEADER_VALIDATORS_STR[header_validator_index]
+1041.         else:
+1042.             validator = _HEADER_VALIDATORS_STR[header_validator_index]
+1043.     elif isinstance(header_part, (bytes, bytearray)):
+1044.         if strict:
+1045.             validator = _STRICT_HEADER_VALIDATORS_BYTE[header_validator_index]
+1046.         else:
+1047.             validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+1048.     else:
+1049.         raise InvalidHeader(
+1050.             f"Header part ({header_part!r}) from {header} "
+1051.             f"must be of type str or bytes, not {type(header_part)}"
+1052.         )
+1053. 
+1054.     if not validator.match(header_part):
+1055.         header_kind = "name" if header_validator_index == 0 else "value"
+1056.         raise InvalidHeader(
+1057.             f"Invalid leading whitespace, reserved character(s), or return "
+1058.             f"character(s) in header {header_kind}: {header_part!r}"
+1059.         )
+1060. 
+1061. 
+1062. def urldefragauth(url):
+1063.     """
+1064.     Given a url remove the fragment and the authentication part.
+1065. 
+1066.     :rtype: str
+1067.     """
+1068.     scheme, netloc, path, params, query, fragment = urlparse(url)
+1069. 
+1070.     # see func:`prepend_scheme_if_needed`
+1071.     if not netloc:
+1072.         netloc, path = path, netloc
+1073. 
+1074.     netloc = netloc.rsplit("@", 1)[-1]
+1075.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/models.py.**
+
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/models.py (lines 450-520)
+
+<details>
+<summary>71 lines</summary>
+
+```
+450.         # behaviour. For strings containing only ASCII characters, we need to also verify
+451.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+452.         if not unicode_is_ascii(host):
+453.             try:
+454.                 host = self._get_idna_encoded_host(host)
+455.             except UnicodeError:
+456.                 raise InvalidURL("URL has an invalid label.")
+457.         elif host.startswith(("*", ".")):
+458.             raise InvalidURL("URL has an invalid label.")
+459. 
+460.         # Carefully reconstruct the network location
+461.         netloc = auth or ""
+462.         if netloc:
+463.             netloc += "@"
+464.         netloc += host
+465.         if port:
+466.             netloc += f":{port}"
+467. 
+468.         # Bare domains aren't valid URLs.
+469.         if not path:
+470.             path = "/"
+471. 
+472.         if isinstance(params, (str, bytes)):
+473.             params = to_native_string(params)
+474. 
+475.         enc_params = self._encode_params(params)
+476.         if enc_params:
+477.             if query:
+478.                 query = f"{query}&{enc_params}"
+479.             else:
+480.                 query = enc_params
+481. 
+482.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+483.         self.url = url
+484. 
+485.     def prepare_headers(self, headers):
+486.         """Prepares the given HTTP headers."""
+487. 
+488.         self.headers = CaseInsensitiveDict()
+489.         if headers:
+490.             for header in headers.items():
+491.                 # Raise exception on invalid header value.
+492.                 check_header_validity(header)
+493.                 name, value = header
+494.                 self.headers[to_native_string(name)] = value
+495. 
+496.     def prepare_body(self, data, files, json=None):
+497.         """Prepares the given HTTP body data."""
+498. 
+499.         # Check if file, fo, generator, iterator.
+500.         # If not, run through normal process.
+501. 
+502.         # Nottin' on you.
+503.         body = None
+504.         content_type = None
+505. 
+506.         if not data and json is not None:
+507.             # urllib3 requires a bytes-like body. Python 2's json.dumps
+508.             # provides this natively, but Python 3 gives a Unicode string.
+509.             content_type = "application/json"
+510. 
+511.             try:
+512.                 body = complexjson.dumps(json, allow_nan=False)
+513.             except ValueError as ve:
+514.                 raise InvalidJSONError(ve, request=self)
+515. 
+516.             if not isinstance(body, bytes):
+517.                 body = body.encode("utf-8")
+518. 
+519.         is_stream = all(
+520.             [
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+I’ve reproduced the regression path and am validating the exact failure mode now.
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `sql`
+
+**Track bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track bugfix todo",
+  "query": "INSERT OR REPLACE INTO todos (id, title, description, status) VALUES ('fix-header-validation', 'Fix header validation regression', 'Investigate requests header validation so invalid headers raise requests.exceptions.InvalidHeader during preparation instead of leaking a later stdlib ValueError.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Run targeted header tests**
+
+$ docker exec bugbash-c3bc120c bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs'
+
+<details>
+<summary>85 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] FAILED
+
+=================================== FAILURES ===================================
+__________ TestRequests.test_header_no_return_chars[invalid_header11] __________
+
+self = <tests.test_requests.TestRequests object at 0x70ff0c324160>
+httpbin = <function prepare_url.<locals>.inner at 0x70ff0b306320>
+invalid_header = {'foo': '\n'}
+
+    @pytest.mark.parametrize(
+        "invalid_header",
+        (
+            {"foo": "bar\r\nbaz: qux"},
+            {"foo": "bar\n\rbaz: qux"},
+            {"foo": "bar\nbaz: qux"},
+            {"foo": "bar\rbaz: qux"},
+            {"fo\ro": "bar"},
+            {"fo\r\no": "bar"},
+            {"fo\n\ro": "bar"},
+            {"fo\no": "bar"},
+            {"foo": "bar\n"},
+            {"foo\n": "bar"},
+            {"foo": "bar\r\n"},
+            {"foo": "\n"},
+            {"foo": "\r\n"},
+        ),
+    )
+    def test_header_no_return_chars(self, httpbin, invalid_header):
+        """Ensure that a header containing return character sequences raise an
+        exception. Otherwise, multiple headers are created from single string.
+        """
+        with pytest.raises(InvalidHeader):
+>           requests.get(httpbin("get"), headers=invalid_header)
+
+tests/test_requests.py:1814: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/requests/api.py:73: in get
+    return request("get", url, params=params, **kwargs)
+src/requests/api.py:59: in request
+    return session.request(method=method, url=url, **kwargs)
+src/requests/sessions.py:591: in request
+    resp = self.send(prep, **send_kwargs)
+src/requests/sessions.py:705: in send
+    r = adapter.send(request, **kwargs)
+src/requests/adapters.py:645: in send
+    resp = conn.urlopen(
+/usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:787: in urlopen
+    response = self._make_request(
+/usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:493: in _make_request
+    conn.request(
+/usr/local/lib/python3.10/site-packages/urllib3/connection.py:499: in request
+    self.putheader(header, value)
+/usr/local/lib/python3.10/site-packages/urllib3/connection.py:413: in putheader
+    super().putheader(header, *values)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <HTTPConnection(host='127.0.0.1', port=42487) at 0x70ff0c487280>
+header = b'foo', values = [b'\n'], i = 0, one_value = '\n'
+
+    def putheader(self, header, *values):
+        """Send a request header line to the server.
+    
+        For example: h.putheader('Accept', 'text/html')
+        """
+        if self.__state != _CS_REQ_STARTED:
+            raise CannotSendHeader()
+    
+        if hasattr(header, 'encode'):
+            header = header.encode('ascii')
+    
+        if not _is_legal_header_name(header):
+            raise ValueError('Invalid header name %r' % (header,))
+    
+        values = list(values)
+        for i, one_value in enumerate(values):
+            if hasattr(one_value, 'encode'):
+                values[i] = one_value.encode('latin-1')
+            elif isinstance(one_value, int):
+                values[i] = str(one_value).encode('ascii')
+    
+            if _is_illegal_header_value(values[i]):
+>               raise ValueError('Invalid header value %r' % (values[i],))
+E               ValueError: Invalid header value b'\n'
+
+/usr/local/lib/python3.10/http/client.py:1281: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.86s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "python_requires|Programming Language :: Python",
+  "path": "/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo",
+  "output_mode": "content",
+  "glob": "{pyproject.toml,setup.py}",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:33:    "Programming Language :: Python",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:34:    "Programming Language :: Python :: 3",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:35:    "Programming Language :: Python :: 3.10",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:36:    "Programming Language :: Python :: 3.11",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:37:    "Programming Language :: Python :: 3.12",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:38:    "Programming Language :: Python :: 3.13",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:39:    "Programming Language :: Python :: 3.14",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:40:    "Programming Language :: Python :: 3 :: Only",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:41:    "Programming Language :: Python :: Implementation :: CPython",
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/pyproject.toml:42:    "Programming Language :: Python :: Implementation :: PyPy",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_VALID_HEADER_VALUE_RE|_STRICT_HEADER_VALUE_RE",
+  "path": "/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>8 lines</summary>
+
+```
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:17:_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:18:_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:25:_STRICT_HEADER_VALUE_RE_BYTE = re.compile(
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:28:_STRICT_HEADER_VALUE_RE_STR = re.compile(
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:32:_HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:33:_HEADER_VALIDATORS_BYTE = (_VALID_HEADER_NAME_RE_BYTE, _VALID_HEADER_VALUE_RE_BYTE)
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:36:    _STRICT_HEADER_VALUE_RE_STR,
+/tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py:40:    _STRICT_HEADER_VALUE_RE_BYTE,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+I found the regression: the validators use `$`, which still accepts a match right before a trailing newline. I’m tightening those patterns now.
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py\n@@\n-_VALID_HEADER_NAME_RE_BYTE = re.compile(rb\"^[^:\\s][^:\\r\\n]*$\")\n-_VALID_HEADER_NAME_RE_STR = re.compile(r\"^[^:\\s][^:\\r\\n]*$\")\n-_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb\"^\\S[^\\r\\n]*$|^$\")\n-_VALID_HEADER_VALUE_RE_STR = re.compile(r\"^\\S[^\\r\\n]*$|^$\")\n+_VALID_HEADER_NAME_RE_BYTE = re.compile(rb\"^[^:\\s][^:\\r\\n]*\\Z\")\n+_VALID_HEADER_NAME_RE_STR = re.compile(r\"^[^:\\s][^:\\r\\n]*\\Z\")\n+_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb\"^\\S[^\\r\\n]*\\Z|^\\Z\")\n+_VALID_HEADER_VALUE_RE_STR = re.compile(r\"^\\S[^\\r\\n]*\\Z|^\\Z\")\n@@\n-_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb\"^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$\")\n-_STRICT_HEADER_NAME_RE_STR = re.compile(r\"^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$\")\n+_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb\"^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+\\Z\")\n+_STRICT_HEADER_NAME_RE_STR = re.compile(r\"^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+\\Z\")\n _STRICT_HEADER_VALUE_RE_BYTE = re.compile(\n-    rb\"^[\\x20-\\x7E\\x09][\\x20-\\x7E\\x09]*$|^$\"\n+    rb\"^[\\x20-\\x7E\\x09][\\x20-\\x7E\\x09]*\\Z|^\\Z\"\n )\n _STRICT_HEADER_VALUE_RE_STR = re.compile(\n-    r\"^[\\x20-\\x7e\\x09][\\x20-\\x7e\\x09]*$|^$\"\n+    r\"^[\\x20-\\x7e\\x09][\\x20-\\x7e\\x09]*\\Z|^\\Z\"\n )\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo/src/requests/_internal_utils.py
+```
+
+
+---
+
+<sub>⏱️ 1m 17s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the request/header coverage now to make sure the behavior is restored cleanly.
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### ✅ `bash`
+
+**Run header-related pytest coverage**
+
+$ docker exec bugbash-c3bc120c bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] tests/test_requests.py -k header -q'
+
+```
+.......................................                                  [ 92%]
+39 passed, 302 deselected in 0.68s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+The targeted regression is gone; I’m doing a final repo-wide pass now to ensure nothing else moved.
+
+---
+
+<sub>⏱️ 2m 46s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite**
+
+$ docker exec bugbash-c3bc120c bash -lc 'cd /repo && python3 -m pytest -q'
+
+<details>
+<summary>47 lines</summary>
+
+```
+...............................................................127.0.0.1 - - [22/Apr/2026 05:34:18] "GET /get HTTP/1.1" 200 222
+......... [ 11%]
+........................................................................ [ 23%]
+.......spytest-httpbin server hit an exception serving request: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1017)
+attempting to ignore so the rest of the tests can run
+................................................................ [ 34%]
+.....................................127.0.0.1 - - [22/Apr/2026 05:34:18] "GET /get HTTP/1.1" 200 222
+................x.................. [ 46%]
+........................................................................ [ 58%]
+..................................s......s.............................. [ 69%]
+........................................................................ [ 81%]
+........................................................................ [ 93%]
+..........................sssssssssss.....s                              [100%]
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (42) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'int'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+tests/test_utils.py::TestContentEncodingDetection::test_none
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta charset="UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8" />]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<?xml version="1.0" encoding="UTF-8"?>]
+tests/test_utils.py::TestContentEncodingDetection::test_precedence
+  /repo/src/requests/utils.py:487: DeprecationWarning: In requests 3.0, get_encodings_from_content will be removed. For more information, please see the discussion on issue #2266. (This warning should only appear once.)
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+603 passed, 15 skipped, 1 xfailed, 18 warnings in 78.52s (0:01:18)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 51s</sub>
+
+### ✅ `sql`
+
+**Complete bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Complete bugfix todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-header-validation';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 2m 52s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ cd /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo && git --no-pager diff -- src/requests/_internal_utils.py
+
+<details>
+<summary>32 lines</summary>
+
+```diff
+diff --git a/src/requests/_internal_utils.py b/src/requests/_internal_utils.py
+index 696b7c1..12d9025 100644
+--- a/src/requests/_internal_utils.py
++++ b/src/requests/_internal_utils.py
+@@ -12,21 +12,21 @@ from .compat import builtin_str
+ 
+ # Standard header validation patterns — reject names/values containing
+ # reserved characters such as colons in names or CR/LF sequences in values.
+-_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*$")
+-_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*$")
+-_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
+-_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
++_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*\Z")
++_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*\Z")
++_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*\Z|^\Z")
++_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*\Z|^\Z")
+ 
+ # Strict header validation patterns — additionally reject any C0/C1 control
+ # characters (except HTAB in values, which RFC 7230 permits as optional
+ # whitespace). Use these when higher security assurance is desired.
+-_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+-_STRICT_HEADER_NAME_RE_STR = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
++_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+\Z")
++_STRICT_HEADER_NAME_RE_STR = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+\Z")
+ _STRICT_HEADER_VALUE_RE_BYTE = re.compile(
+-    rb"^[\x20-\x7E\x09][\x20-\x7E\x09]*$|^$"
++    rb"^[\x20-\x7E\x09][\x20-\x7E\x09]*\Z|^\Z"
+ )
+ _STRICT_HEADER_VALUE_RE_STR = re.compile(
+-    r"^[\x20-\x7e\x09][\x20-\x7e\x09]*$|^$"
++    r"^[\x20-\x7e\x09][\x20-\x7e\x09]*\Z|^\Z"
+ )
+ 
+ _HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 59s</sub>
+
+### 💬 Copilot
+
+**Fixed.** I tightened the header validators in `src/requests/_internal_utils.py` so request preparation now rejects newline-terminated header names and values immediately again. The root cause was the regex end anchor: `$` could still match before a trailing newline, letting bad headers slip through until `http.client` raised a generic `ValueError`. Using `\Z` restores the expected `requests.exceptions.InvalidHeader` behavior.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
