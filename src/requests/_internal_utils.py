@@ -12,21 +12,21 @@ from .compat import builtin_str
 
 # Standard header validation patterns — reject names/values containing
 # reserved characters such as colons in names or CR/LF sequences in values.
-_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*$")
-_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*$")
-_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
-_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
+_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*\Z")
+_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*\Z")
+_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*\Z|^\Z")
+_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*\Z|^\Z")
 
 # Strict header validation patterns — additionally reject any C0/C1 control
 # characters (except HTAB in values, which RFC 7230 permits as optional
 # whitespace). Use these when higher security assurance is desired.
-_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
-_STRICT_HEADER_NAME_RE_STR = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+_STRICT_HEADER_NAME_RE_BYTE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+\Z")
+_STRICT_HEADER_NAME_RE_STR = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+\Z")
 _STRICT_HEADER_VALUE_RE_BYTE = re.compile(
-    rb"^[\x20-\x7E\x09][\x20-\x7E\x09]*$|^$"
+    rb"^[\x20-\x7E\x09][\x20-\x7E\x09]*\Z|^\Z"
 )
 _STRICT_HEADER_VALUE_RE_STR = re.compile(
-    r"^[\x20-\x7e\x09][\x20-\x7e\x09]*$|^$"
+    r"^[\x20-\x7e\x09][\x20-\x7e\x09]*\Z|^\Z"
 )
 
 _HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)

@@ -1,0 +1,67 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo  (read & edit files here)
+- Docker container: bugbash-c3bc120c  (test here, repo mounted at /repo)
+
+## Problem Statement
+I upgraded requests recently and noticed that header validation appears to be broken for certain cases.
+
+Previously, if I set a header with invalid characters, requests would catch it right away during request preparation and raise an appropriate exception. Now some invalid headers seem to pass through the initial validation and only get rejected later when the actual HTTP connection tries to send them.
+
+The error I'm getting now looks like this:
+
+```
+ValueError: Invalid header value b'bar\n'
+```
+
+This is coming from somewhere deep in Python's HTTP internals rather than from requests itself.
+
+Here's roughly what my code does:
+
+```python
+import requests
+
+session = requests.Session()
+# headers come from user input, sometimes contain garbage
+headers = {'X-Custom': user_provided_value}
+response = session.get('http://myapi.example.com/endpoint', headers=headers)
+```
+
+Before the upgrade, if the value contained problematic characters, I'd get a clean `requests.exceptions.InvalidHeader` exception that my error handler could deal with. Now the error that comes back is a generic `ValueError` from somewhere in Python's standard library, which slips past my exception handling and causes 500 errors in production.
+
+I'm running Python 3.10.12 on Ubuntu 22.04 with the latest requests. I haven't changed anything else in my environment — same OS, same Python, same other dependencies.
+
+I'm wondering if maybe some internal dependency update changed how text encoding or validation is handled? Or perhaps some refactoring accidentally loosened the checking in certain edge cases? It's hard to tell from my end since I just use the public API.
+
+This is causing real issues in production for us since our error handling specifically catches the requests exception types and the ValueError bypasses all of that. Would really appreciate someone taking a look.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c3bc120c bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c3bc120c bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c3bc120c bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__strict-header-validation__type-validation__a35a16f2_goldeneye_29vkjdfv/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
