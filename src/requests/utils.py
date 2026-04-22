@@ -1051,7 +1051,7 @@ def _validate_header_part(header, header_part, header_validator_index, strict=Fa
             f"must be of type str or bytes, not {type(header_part)}"
         )
 
-    if not validator.match(header_part):
+    if not validator.fullmatch(header_part):
         header_kind = "name" if header_validator_index == 0 else "value"
         raise InvalidHeader(
             f"Invalid leading whitespace, reserved character(s), or return "
